@@ -145,6 +145,11 @@ export const COPY = {
     title: 'New Tables, New Offers',
     subtitle: 'A short email when we add a roulette casino or spot an offer that counts on table games.',
     placeholder: 'Email for new table reviews',
+    // The field's ACCESSIBLE NAME, separate from the placeholder above. A
+    // placeholder is NOT a label: it disappears on the first keystroke, so
+    // this is the only name the field has once somebody starts typing — and
+    // it should name the field, not do the selling the placeholder does.
+    emailLabel: 'Email address',
     button: 'Join',
     // Shown while the address is being checked. The subscribe request now
     // waits on a live address-validation call, so the button has to say so
