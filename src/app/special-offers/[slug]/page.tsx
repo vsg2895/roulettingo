@@ -7,7 +7,6 @@ import { buildBreadcrumbSchema, buildWebPageSchema, breadcrumbIdFor, jsonLdScrip
 import { resolveImageUrl } from '@/lib/images'
 import BonusTerms from '@/components/BonusTerms'
 import { Stars } from '@/components/CasinoCard'
-import { CLAIMABLE_BONUS_CATEGORY } from '@/components/SpecialOfferCard'
 import { COPY } from '@/constants/copy'
 import { SITE_URL } from '@/lib/config'
 import OfferVisitTracker from '@/components/OfferVisitTracker'
@@ -130,8 +129,12 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
   }
 
   const banner = resolveImageUrl(offer.banner_image ?? offer.image_path)
-  // The same rule the cards use: Claim is a property of the bonus TYPE.
-  const claimable = offer.bonus_category_slug === CLAIMABLE_BONUS_CATEGORY
+  // EVERY bonus type carries a Claim. It used to be the Special Offers type
+  // alone, which meant a Free Spins or Cashback bonus with a perfectly good
+  // link rendered no way to take it. Where the button GOES is decided below:
+  // the offer's own link when it has one, else the offer's page, where the
+  // terms and the operator are.
+  const claimable = true
   const pageUrl = `${SITE_URL}/special-offers/${slug}`
   const breadcrumb = buildBreadcrumbSchema(
     [
@@ -297,8 +300,10 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
                 </Link>
               </p>
             ) : (
-              // Claim belongs to the Special Offers bonus type, matching the
-              // cards — see CLAIMABLE_BONUS_CATEGORY in SpecialOfferCard.
+              // Claim shows whenever the offer HAS a link, whatever bonus type it is filed
+              // under. It used to be the Special Offers type alone, which meant a Free
+              // Spins or Cashback bonus with a perfectly good link rendered no way to
+              // take it.
               showClaim && (
                 <a href={offer.affiliate_url!} target="_blank" rel="nofollow sponsored noopener" className="mt-[18px] inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand px-6 font-bold text-white transition-colors hover:bg-brand-dark">
                   {COPY.specialOffers.claim}
