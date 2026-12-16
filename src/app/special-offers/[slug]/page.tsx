@@ -13,8 +13,13 @@ import OfferVisitTracker from '@/components/OfferVisitTracker'
 
 const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME ?? ''
 
-/** `sizes` for the page-wide banner: the 1200px container less its 16px gutters. */
-const BANNER_SIZES = '(min-width: 1232px) 1168px, calc(100vw - 2rem)'
+/*
+ * `sizes` for the offer banner. NOT the page width any more: the banner now
+ * sits inside the ~2fr content column, so from lg it is about 64% of the
+ * 1168px measure (760px) rather than all of it. Below lg the column is the
+ * full width and the last clause still applies.
+ */
+const BANNER_SIZES = '(min-width: 1232px) 760px, (min-width: 1024px) 64vw, calc(100vw - 2rem)'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -217,18 +222,13 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
           <Link href="/" className="-my-3 inline-block py-3 hover:text-brand">Home</Link>/<Link href="/special-offers" className="-my-3 inline-block py-3 hover:text-brand">Special Offers</Link>/<span className="font-semibold text-ink">{offer.title}</span>
         </nav>
 
-        {/* The banner, laid out as on winpalack: the artwork whole (object-contain)
-            in a 16:6 frame straight under the breadcrumb, and nothing at all for
-            an offer without artwork. `preload` + `fetchPriority`, not `priority`: in
-            Next 16 `priority` emits the preload at the browser's default Low
-            priority, and this image is the mobile LCP. */}
-        {banner && (
-          <div className="relative mt-4 aspect-[16/6] overflow-hidden rounded-2xl">
-            <Image src={banner} alt={offer.title} fill className="object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
-          </div>
-        )}
-
-        <div className="mt-9 flex flex-wrap items-start gap-8">
+        {/* Below lg the terms sheet comes first (order-first), so the Claim
+            button sits right under the breadcrumb on a phone, above the
+            artwork, instead of after the description and the steps; from lg it
+            is the side column again. A COLUMN below lg rather than `flex-wrap`,
+            or the two cells sit side by side from ~850px with the sheet on the
+            wrong side of the page. */}
+        <div className="mt-9 flex flex-col gap-8 lg:flex-row lg:flex-wrap lg:items-start">
           <div className="min-w-0 flex-[2_1_520px]">
             {offer.bonus_category_name && (
               <p className="inline-flex items-center gap-2 rounded-full border border-[#e3b8b3] bg-brand-tint px-3.5 py-[7px] text-xs font-bold uppercase tracking-[0.12em] text-brand-dark">
@@ -244,6 +244,18 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
                 <> · Offer by <Link href={`/casinos/${offer.casino.slug}`} className="-my-1 py-1 font-bold text-brand-dark hover:text-brand">{offer.casino.name}</Link></>
               )}
             </div>
+
+            {/* The banner, laid out as on winpalack but INSIDE the content column and
+                below the heading: the Claim button lives in the sheet beside this
+                column, which stacks FIRST on a phone, so a 16:6 band of artwork above
+                it pushed the button off the screen. `preload` + `fetchPriority`, not
+                `priority`: in Next 16 `priority` emits the preload at the browser's
+                default Low priority, and this image is still the mobile LCP. */}
+            {banner && (
+              <div className="relative mt-4 aspect-[16/6] overflow-hidden rounded-2xl">
+                <Image src={banner} alt={offer.title} fill className="object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
+              </div>
+            )}
 
             {facts.length > 0 && (
               <dl className="mt-7 grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-3.5">
@@ -275,7 +287,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             )}
           </div>
 
-          <aside className="min-w-0 flex-[1_1_300px] rounded-[22px] border border-line bg-paper p-[22px] lg:sticky lg:top-24" aria-labelledby="bonus-terms">
+          <aside className="order-first min-w-0 flex-[1_1_300px] rounded-[22px] border border-line bg-paper p-[22px] lg:order-none lg:sticky lg:top-24" aria-labelledby="bonus-terms">
             <h2 id="bonus-terms" className="text-xs font-bold uppercase tracking-[0.16em] text-brand-dark">Before you claim</h2>
             {offer.terms && <BonusTerms terms={offer.terms} />}
             {offer.casino && (
