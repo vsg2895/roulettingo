@@ -3,10 +3,12 @@
 import { useState } from 'react'
 import { collectDeviceReport } from '@/lib/deviceReport'
 import { COPY } from '@/constants/copy'
+import { useSiteCopy } from '@/components/SiteCopy'
 import { useToast } from '@/components/ToastProvider'
 import { isValidEmail } from '@/lib/email'
 
 export default function NewsletterForm() {
+  const siteCopy = useSiteCopy()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [website, setWebsite] = useState('')
@@ -40,7 +42,7 @@ export default function NewsletterForm() {
         }
 
         setSuggestedEmail(data.suggested_email ?? null)
-        toast(data.errors?.email?.[0] ?? data.message ?? COPY.newsletter.error, 'error')
+        toast(data.errors?.email?.[0] ?? data.message ?? (siteCopy.newsletter_error ?? COPY.newsletter.error), 'error')
         return
       }
       // The API reports whether a verification email is actually going out
@@ -51,10 +53,10 @@ export default function NewsletterForm() {
       const { email_sent: emailSent } = (await res.json().catch(() => ({}))) as { email_sent?: boolean }
 
       // Keep the form in place; confirm via a top-corner toast.
-      toast(emailSent === false ? COPY.newsletter.successNoEmail : COPY.newsletter.success, 'success')
+      toast(emailSent === false ? (siteCopy.newsletter_success_no_email ?? COPY.newsletter.successNoEmail) : (siteCopy.newsletter_success ?? COPY.newsletter.success), 'success')
       setEmail('')
     } catch {
-      toast(COPY.newsletter.error, 'error')
+      toast((siteCopy.newsletter_error ?? COPY.newsletter.error), 'error')
     } finally {
       setLoading(false)
     }
@@ -67,8 +69,8 @@ export default function NewsletterForm() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
         </span>
         <div className="min-w-0">
-          <p className="text-[15px] font-bold text-[#f1f0ec]">{COPY.newsletter.title}</p>
-          <p className="text-[13px] text-[#b9bdc4]">{COPY.newsletter.subtitle}</p>
+          <p className="text-[15px] font-bold text-[#f1f0ec]">{(siteCopy.newsletter_title ?? COPY.newsletter.title)}</p>
+          <p className="text-[13px] text-[#b9bdc4]">{(siteCopy.newsletter_subtitle ?? COPY.newsletter.subtitle)}</p>
         </div>
       </div>
 
@@ -112,22 +114,30 @@ export default function NewsletterForm() {
               pointerEvents: 'none',
             }}
           />
+          {/* min-h, NOT h — this field is a flex item and `flex-1` is
+              `flex: 1 1 0%`. Below `sm` the form is a COLUMN, so that 0% basis
+              is the MAIN size and silently beat a fixed `height`: the field
+              rendered 23px tall beside a 46px button, under the 44px touch
+              target, while the row layout above `sm` looked right. A
+              min-height is a floor on either axis, so it survives the switch —
+              and it also absorbs the 16px font this site forces on form fields
+              below 1024px to stop iOS zooming the page on focus. */}
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder={COPY.newsletter.placeholder}
-            aria-label={COPY.newsletter.emailLabel}
+            placeholder={(siteCopy.newsletter_placeholder ?? COPY.newsletter.placeholder)}
+            aria-label={(siteCopy.newsletter_email_label ?? COPY.newsletter.emailLabel)}
             autoComplete="email"
-            className="h-11 w-full min-w-0 flex-1 rounded-full border border-[#3a4352] bg-[#252e3c] px-[18px] text-sm text-white placeholder:text-[#9aa0a9] focus:border-gold focus:outline-none"
+            className="min-h-11 w-full min-w-0 flex-1 rounded-full border border-[#3a4352] bg-[#252e3c] px-[18px] text-sm text-white placeholder:text-[#9aa0a9] focus:border-gold focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading}
             className="min-h-11 shrink-0 rounded-full bg-brand px-[22px] text-sm font-bold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
           >
-            {loading ? COPY.newsletter.checking : COPY.newsletter.button}
+            {loading ? (siteCopy.newsletter_checking ?? COPY.newsletter.checking) : (siteCopy.newsletter_button ?? COPY.newsletter.button)}
           </button>
         </form>
 
