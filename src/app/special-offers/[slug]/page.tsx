@@ -208,6 +208,23 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
    * short enough to stay one line inside a button. Anything longer falls back
    * to the operator's name, which is always true and always short.
    */
+  /**
+   * The strings an admin may have rewritten for this site, or for THIS casino
+   * on this site.
+   *
+   * `page_copy` carries only the keys somebody actually overrode, already
+   * resolved: the casino's wording over the site's, every token substituted,
+   * and the third step already picked by whether this offer has a bonus code.
+   * Every `??` below therefore falls back to the sentence this page has always
+   * shipped — which is why an unreachable API, an API deployed before this
+   * field existed, and "nobody has changed anything" all render identically.
+   *
+   * It is declared HERE, above the first `??` that reads it, because several
+   * of them — the claim label, the line under the button — are computed long
+   * before the claim block further down.
+   */
+  const copy = offer.page_copy
+
   const bonusHeadline = (offer.bonuses ?? '')
     .split(/[.·|]/)[0]
     // Everything from here on is a CONDITION, not the prize — "for
@@ -231,9 +248,8 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
    * a figure to print, and the invented timing never does.
    */
   const microcopy = [
-    offer.terms?.min_deposit?.trim() ? `Min deposit ${offer.terms.min_deposit.trim()}` : null,
-    'T&Cs apply',
-    '18+',
+    offer.terms?.min_deposit?.trim() ? (copy?.microcopy_deposit ?? `Min deposit ${offer.terms.min_deposit.trim()}`) : null,
+    copy?.microcopy_tail ?? 'T&Cs apply · 18+',
   ].filter((p): p is string => p !== null).join(' · ')
 
   const bonusCode = offer.terms?.bonus_code?.trim() ?? ''
@@ -266,23 +282,12 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
         },
   ]
 
-  /**
-   * The wording an admin may have rewritten for this site.
-   *
-   * `claim_guide` comes from /special-offers/{slug} ALREADY RESOLVED: this
-   * site's overrides where the admin set any, the shipped default everywhere
-   * else, {casino} and {code} substituted, and the third step already chosen
-   * by whether this offer carries a bonus code. The page renders it as given
-   * and decides nothing.
-   *
-   * `defaultSteps` above is the FALLBACK, not dead code. An API that cannot be
-   * reached, or one deployed before this field existed, leaves `claim_guide`
-   * undefined — and then the section keeps the sentences it has always shown
-   * instead of vanishing or rendering empty cards. Keep the two in step.
-   */
-  const claimGuide = offer.claim_guide
-  const claimHeading = claimGuide?.heading?.trim() || 'Claim it in 3 steps'
-  const steps = claimGuide?.steps?.length ? claimGuide.steps : defaultSteps
+  const claimHeading = copy?.claim_heading ?? 'Claim it in 3 steps'
+  const steps = [
+    { title: copy?.step_one_title ?? defaultSteps[0].title, body: copy?.step_one_body ?? defaultSteps[0].body },
+    { title: copy?.step_two_title ?? defaultSteps[1].title, body: copy?.step_two_body ?? defaultSteps[1].body },
+    { title: copy?.step_three_title ?? defaultSteps[2].title, body: copy?.step_three_body ?? defaultSteps[2].body },
+  ]
 
   /**
    * Whether the Key terms card has anything to put in it.
@@ -338,7 +343,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
               rel="nofollow sponsored noopener"
               className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-cream px-5 text-sm font-bold text-brand-dark transition-colors hover:bg-white"
             >
-              Claim now
+              {copy?.sticky_cta ?? 'Claim now'}
             </a>
           </div>
         </div>
@@ -393,7 +398,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
                   rel="nofollow sponsored noopener"
                   className="mt-6 inline-flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-full bg-brand px-8 text-[17px] font-bold text-white transition-colors hover:bg-brand-dark sm:w-auto"
                 >
-                  {claimLabel}
+                  {copy?.claim_cta ?? claimLabel}
                   <span aria-hidden>→</span>
                 </a>
                 <p className="mt-2.5 text-[13px] text-mute">{microcopy}</p>
@@ -443,12 +448,12 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             sat below three screens of copy. */}
         {hasTerms && offer.terms && (
           <section className="mt-12" aria-labelledby="key-terms">
-            <h2 id="key-terms" className="font-display text-[28px] font-semibold text-ink sm:text-[32px]">Key terms</h2>
+            <h2 id="key-terms" className="font-display text-[28px] font-semibold text-ink sm:text-[32px]">{copy?.terms_heading ?? 'Key terms'}</h2>
             <div className="mt-4 rounded-[22px] border border-line bg-paper px-5 py-2">
               <BonusTerms terms={offer.terms} />
               {offer.casino && (
                 <div className="flex justify-between gap-3 py-3 text-[15px]">
-                  <span className="text-mute">Offer by</span>
+                  <span className="text-mute">{copy?.terms_offer_by ?? 'Offer by'}</span>
                   <b className="text-ink">{offer.casino.name}</b>
                 </div>
               )}
@@ -458,7 +463,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
 
         {offer.description && (
           <section className="mt-12" aria-labelledby="about-offer">
-            <h2 id="about-offer" className="font-display text-[28px] font-semibold text-ink sm:text-[32px]">About this offer</h2>
+            <h2 id="about-offer" className="font-display text-[28px] font-semibold text-ink sm:text-[32px]">{copy?.about_heading ?? 'About this offer'}</h2>
             <div className="prose mt-3.5 max-w-[68ch] prose-p:text-[17px] prose-p:leading-[1.75] prose-p:text-ink-2" dangerouslySetInnerHTML={{ __html: offer.description }} />
           </section>
         )}
@@ -469,7 +474,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
               href={`/casinos/${offer.casino.slug}`}
               className="inline-flex min-h-11 items-center text-[17px] font-bold text-brand-dark underline underline-offset-4 transition-colors hover:text-brand"
             >
-              Read the full {offer.casino.name} review
+              {copy?.review_link ?? `Read the full ${offer.casino.name} review`}
             </Link>
           </p>
         )}
@@ -477,8 +482,8 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
         {moreOffers.length > 0 && offer.bonus_category_slug && (
           <section className="mt-14" aria-labelledby="more-offers">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="more-offers" className="font-display text-[30px] font-semibold text-ink">More {offer.bonus_category_name ?? 'offers'}</h2>
-              <Link href={`/bonuses/${offer.bonus_category_slug}`} className="inline-flex min-h-11 items-center font-bold text-brand-dark hover:text-brand">Show all →</Link>
+              <h2 id="more-offers" className="font-display text-[30px] font-semibold text-ink">{copy?.more_heading ?? `More ${offer.bonus_category_name ?? 'offers'}`}</h2>
+              <Link href={`/bonuses/${offer.bonus_category_slug}`} className="inline-flex min-h-11 items-center font-bold text-brand-dark hover:text-brand">{copy?.more_show_all ?? 'Show all →'}</Link>
             </div>
             <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-3.5">
               {moreOffers.map((o) => (
@@ -486,7 +491,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
                   {o.casino?.name && <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-dark">{o.casino.name}</span>}
                   <span className="font-display text-[22px] font-semibold">{o.title}</span>
                   {o.bonuses && <span className="text-sm text-ink-2">{o.bonuses}</span>}
-                  <span className="mt-2 text-sm font-bold text-brand-dark">View offer →</span>
+                  <span className="mt-2 text-sm font-bold text-brand-dark">{copy?.more_card_cta ?? 'View offer →'}</span>
                 </Link>
               ))}
             </div>
@@ -496,9 +501,17 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
         {/* The 18+ line CLOSES the page, and names the commission — the
             mockup's own footnote, and the disclosure an affiliate page owes
             its reader whether or not a mockup asks for it. */}
+        {/* The closing 18+ line, which an admin may replace outright.
+            ONE key for the whole sentence, not a bold lead plus a body: the two
+            halves are markup that differs per site, and an override of one half
+            would render against a half it was never written for. */}
         <p className="mt-12 text-[13px] leading-relaxed text-mute">
-          <span className="font-bold text-ink-2">18+ only.</span> Gambling can be addictive — set limits and stop when it stops being fun.
-          {SITE_NAME ? ` ${SITE_NAME}` : ' This site'} earns a commission if you sign up through our links.
+          {copy?.footer_note ?? (
+            <>
+              <span className="font-bold text-ink-2">18+ only.</span> Gambling can be addictive — set limits and stop when it stops being fun.
+              {SITE_NAME ? ` ${SITE_NAME}` : ' This site'} earns a commission if you sign up through our links.
+            </>
+          )}
         </p>
       </main>
     </>
