@@ -454,7 +454,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
           <section className="mt-12" aria-labelledby="key-terms">
             <h2 id="key-terms" className="font-display text-[28px] font-semibold text-ink sm:text-[32px]">{copy?.terms_heading ?? 'Key terms'}</h2>
             <div className="mt-4 rounded-[22px] border border-line bg-paper px-5 py-2">
-              <BonusTerms terms={offer.terms} />
+              <BonusTerms terms={offer.terms} copy={copy} />
               {offer.casino && (
                 <div className="flex justify-between gap-3 py-3 text-[15px]">
                   <span className="text-mute">{copy?.terms_offer_by ?? 'Offer by'}</span>
