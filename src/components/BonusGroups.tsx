@@ -39,7 +39,7 @@ function OfferRow({ offer }: { offer: SpecialOffer }) {
         <Link href={`/special-offers/${offer.slug}`} className="block py-0.5 text-[15px] font-bold text-ink hover:text-brand">
           {offer.bonuses ?? offer.title}
         </Link>
-        <span className="text-xs tracking-[2px] text-gold" aria-label={`${offer.rating} out of 5`}>
+        <span className="text-xs tracking-[2px] text-gold" aria-label={`Rated ${offer.rating} out of 5`}>
           {'★'.repeat(offer.rating)}<span className="text-line-soft">{'★'.repeat(5 - offer.rating)}</span>
         </span>
       </div>

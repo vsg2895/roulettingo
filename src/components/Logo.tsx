@@ -43,7 +43,7 @@ export default function Logo({ className = '', tagline = DEFAULT_TAGLINE }: { cl
         <span className="font-display text-[22px] font-semibold leading-[1.05] text-ink">
           Roulett<span className="text-brand">ingo</span>
         </span>
-        <span className="mt-[3px] text-[11px] font-bold tracking-[0.22em] text-mute">{tagline}</span>
+        <span aria-hidden className="mt-[3px] text-[11px] font-bold tracking-[0.22em] text-mute">{tagline}</span>
       </span>
     </Link>
   )
