@@ -187,7 +187,7 @@ export const COPY = {
     // address in the footer is what mailbox providers and the gambling
     // affiliate compliance checks both look for, and it must match the address
     // used in the email templates.
-    postalAddress: '40 George Square, Edinburgh EH8 9LH, United Kingdom',
+    postalAddress: '63 Willowbank Road, Hatherleigh, North Yorkshire, YO12 5QW, United Kingdom',
     disclaimer:
       'Roulette is a game of chance and the table always holds an edge. Play for entertainment, never to chase a loss, and only if you are 18 or over.',
   },
