@@ -44,7 +44,7 @@ function OfferRow({ offer }: { offer: SpecialOffer }) {
         </span>
       </div>
       {claimable ? (
-        <a href={offer.affiliate_url!} target="_blank" rel="nofollow sponsored noopener" className="inline-flex min-h-11 shrink-0 items-center rounded-[10px] bg-brand px-3 text-[13px] font-bold text-white hover:bg-brand-dark">
+        <a href={offer.affiliate_url!} target="_blank" rel="nofollow sponsored noopener" data-offer-id={offer.id} className="inline-flex min-h-11 shrink-0 items-center rounded-[10px] bg-brand px-3 text-[13px] font-bold text-white hover:bg-brand-dark">
           Claim
         </a>
       ) : (
