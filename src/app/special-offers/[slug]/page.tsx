@@ -407,6 +407,12 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
                 </a>
                 <p className="mt-2.5 text-[13px] text-mute">{microcopy}</p>
               </>
+            ) : copy?.no_link_note ? (
+              /* An offer with NO affiliate link renders nothing here by
+                  default — the page simply has no button. The note appears only
+                  once an editor writes one, so wiring this field cannot put a
+                  sentence on a page that never had it. */
+              <p className="mt-6 rounded-[18px] border border-line bg-paper px-5 py-4 text-[15px] font-medium text-ink-2">{copy.no_link_note}</p>
             ) : null}
 
             <div className="mt-5 flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-2">
